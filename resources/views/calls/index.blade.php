@@ -4,67 +4,82 @@
 @section('page-title', 'Call History')
 
 @section('content')
-<div class="bg-white rounded-lg shadow-md p-6 mb-6">
-    <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-semibold">Filter Calls</h3>
-        <button onclick="loadCalls()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
-            Refresh
-        </button>
-    </div>
-    
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Date From</label>
-            <input type="date" id="date-from" class="w-full border border-gray-300 rounded px-3 py-2">
+<div class="stack">
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <span class="micro-label">Search</span>
+                <h2>Filter Calls</h2>
+            </div>
+            <button type="button" onclick="loadCalls()" class="btn btn--key btn--tiny">Refresh</button>
         </div>
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Date To</label>
-            <input type="date" id="date-to" class="w-full border border-gray-300 rounded px-3 py-2">
+        <div class="panel-body">
+            <div class="filters">
+                <div class="field">
+                    <label class="field-label" for="date-from">Date From</label>
+                    <input type="date" id="date-from" class="control">
+                </div>
+                <div class="field">
+                    <label class="field-label" for="date-to">Date To</label>
+                    <input type="date" id="date-to" class="control">
+                </div>
+                <div class="field">
+                    <label class="field-label" for="status-filter">Status</label>
+                    <select id="status-filter" class="control">
+                        <option value="">All</option>
+                        <option value="answered">Answered</option>
+                        <option value="ringing">Ringing</option>
+                        <option value="missed">Missed</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="agent-filter">Agent</label>
+                    <select id="agent-filter" class="control">
+                        <option value="">All Agents</option>
+                    </select>
+                </div>
+            </div>
         </div>
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select id="status-filter" class="w-full border border-gray-300 rounded px-3 py-2">
-                <option value="">All</option>
-                <option value="answered">Answered</option>
-                <option value="ringing">Ringing</option>
-                <option value="missed">Missed</option>
-            </select>
-        </div>
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Agent</label>
-            <select id="agent-filter" class="w-full border border-gray-300 rounded px-3 py-2">
-                <option value="">All Agents</option>
-            </select>
-        </div>
-    </div>
-</div>
+    </section>
 
-<div class="bg-white rounded-lg shadow-md p-6">
-    <h3 class="text-lg font-semibold mb-4">Call Records</h3>
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date/Time</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Caller ID</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Destination</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Agent</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Duration</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                </tr>
-            </thead>
-            <tbody id="calls-table" class="bg-white divide-y divide-gray-200">
-                <tr>
-                    <td colspan="6" class="px-6 py-4 text-center text-gray-400">Loading...</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <span class="micro-label">Log</span>
+                <h2>Call Records</h2>
+            </div>
+        </div>
+        <div class="log-wrap">
+            <table class="log">
+                <thead>
+                    <tr>
+                        <th>Date/Time</th>
+                        <th>Caller ID</th>
+                        <th>Destination</th>
+                        <th>Agent</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="calls-table">
+                    <tr>
+                        <td colspan="6" class="muted">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
 @endsection
 
 @push('scripts')
 <script>
+    function historyTone(status) {
+        if (status === 'answered') return { tone: 'tone-ok', lamp: 'lamp--green' };
+        if (status === 'ringing') return { tone: 'tone-wait', lamp: 'lamp--amber' };
+        return { tone: 'tone-live', lamp: 'lamp--red' };
+    }
+
     async function loadCalls() {
         try {
             const response = await fetch('/api/reports/call-history', {
@@ -82,29 +97,27 @@
             document.getElementById('calls-table').innerHTML = calls.length > 0 ? calls.map(call => {
                 const duration = call.duration ? `${Math.floor(call.duration / 60)}:${String(call.duration % 60).padStart(2, '0')}` : '-';
                 const startTime = new Date(call.start_time).toLocaleString();
+                const mark = historyTone(call.status);
                 
                 return `
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${startTime}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${call.caller_id}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${call.destination}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${call.agent?.user?.name || 'Unassigned'}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${duration}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                                call.status === 'answered' ? 'bg-green-100 text-green-800' :
-                                call.status === 'ringing' ? 'bg-yellow-100 text-yellow-800' :
-                                'bg-red-100 text-red-800'
-                            }">
+                    <tr>
+                        <td class="mono">${startTime}</td>
+                        <td class="mono is-strong">${call.caller_id}</td>
+                        <td class="mono">${call.destination}</td>
+                        <td>${call.agent?.user?.name || 'Unassigned'}</td>
+                        <td class="mono">${duration}</td>
+                        <td>
+                            <span class="status-tag ${mark.tone}">
+                                <span class="lamp ${mark.lamp}" aria-hidden="true"></span>
                                 ${call.status}
                             </span>
                         </td>
                     </tr>
                 `;
-            }).join('') : '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No calls found</td></tr>';
+            }).join('') : '<tr><td colspan="6" class="muted">No calls found</td></tr>';
         } catch (error) {
             console.error('Error loading calls:', error);
-            document.getElementById('calls-table').innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-red-500">Error loading calls</td></tr>';
+            document.getElementById('calls-table').innerHTML = '<tr><td colspan="6" class="danger-text">Error loading calls</td></tr>';
         }
     }
 

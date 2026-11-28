@@ -4,18 +4,20 @@
 @section('page-title', 'Queue Management')
 
 @section('content')
-<div class="bg-white rounded-lg shadow-md p-6">
-    <div class="flex justify-between items-center mb-6">
-        <h3 class="text-lg font-semibold">Call Queues</h3>
-        <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
-            + Add Queue
-        </button>
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <span class="micro-label">Inbound</span>
+            <h2>Call Queues</h2>
+        </div>
+        <button type="button" class="btn btn--key btn--tiny">+ Add Queue</button>
     </div>
-
-    <div class="space-y-4" id="queues-list">
-        <div class="text-center text-gray-400 py-8">Loading queues...</div>
+    <div class="panel-body">
+        <div class="queue-stack" id="queues-list">
+            <p class="muted wait">Loading queues...</p>
+        </div>
     </div>
-</div>
+</section>
 @endsection
 
 @push('scripts')
@@ -34,39 +36,42 @@
             
             const queues = await response.json();
             
-            document.getElementById('queues-list').innerHTML = queues.map(queue => `
-                <div class="border rounded-lg p-6 hover:shadow-md transition">
-                    <div class="flex justify-between items-start mb-4">
-                        <div>
-                            <h4 class="text-lg font-semibold">${queue.name}</h4>
-                            <p class="text-sm text-gray-600">Asterisk Queue: ${queue.asterisk_queue_name}</p>
+            document.getElementById('queues-list').innerHTML = queues.map(queue => {
+                const waiting = Number(queue.waiting_calls || 0);
+                const current = Number(queue.current_calls || 0);
+                const lamp = waiting > 0 ? 'lamp--amber lamp--pulse' : (current > 0 ? 'lamp--red' : 'lamp--green');
+                return `
+                <section class="panel">
+                    <div class="panel-head">
+                        <div class="queue-name-block">
+                            <span class="micro-label">Asterisk Queue: ${queue.asterisk_queue_name}</span>
+                            <h3>${queue.name}</h3>
                         </div>
-                        <div class="flex space-x-2">
-                            <button class="bg-blue-50 text-blue-600 px-3 py-1 rounded text-sm hover:bg-blue-100 transition">
-                                Edit
-                            </button>
-                            <button class="bg-red-50 text-red-600 px-3 py-1 rounded text-sm hover:bg-red-100 transition">
-                                Delete
-                            </button>
+                        <span class="lamp ${lamp}" aria-hidden="true"></span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="stat-row">
+                            <div>
+                                <span class="micro-label">Current Calls</span>
+                                <strong class="${current > 0 ? 'is-live' : ''}">${queue.current_calls || 0}</strong>
+                            </div>
+                            <div>
+                                <span class="micro-label">Waiting Calls</span>
+                                <strong class="${waiting > 0 ? 'is-wait' : ''}">${queue.waiting_calls || 0}</strong>
+                            </div>
+                            <div>
+                                <span class="micro-label">Max Wait Time</span>
+                                <strong>${queue.max_wait_time}s</strong>
+                            </div>
+                        </div>
+                        <div class="row-actions mt">
+                            <button type="button" class="btn btn--ghost btn--tiny">Edit</button>
+                            <button type="button" class="btn btn--danger btn--tiny">Delete</button>
                         </div>
                     </div>
-                    
-                    <div class="grid grid-cols-3 gap-4">
-                        <div class="bg-blue-50 p-4 rounded">
-                            <p class="text-sm text-gray-600">Current Calls</p>
-                            <p class="text-2xl font-bold text-blue-600">${queue.current_calls || 0}</p>
-                        </div>
-                        <div class="bg-yellow-50 p-4 rounded">
-                            <p class="text-sm text-gray-600">Waiting Calls</p>
-                            <p class="text-2xl font-bold text-yellow-600">${queue.waiting_calls || 0}</p>
-                        </div>
-                        <div class="bg-gray-50 p-4 rounded">
-                            <p class="text-sm text-gray-600">Max Wait Time</p>
-                            <p class="text-2xl font-bold text-gray-600">${queue.max_wait_time}s</p>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
+                </section>
+            `;
+            }).join('');
         } catch (error) {
             console.error('Error loading queues:', error);
         }

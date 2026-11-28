@@ -4,45 +4,61 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - VoIP Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @include('partials.switchboard-styles')
 </head>
-<body class="bg-gray-100">
-    <div class="min-h-screen flex items-center justify-center">
-        <div class="bg-white p-8 rounded-lg shadow-md w-96">
-            <h1 class="text-2xl font-bold mb-6">VoIP Dashboard Login</h1>
-            
-            @if($errors->any())
-                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-                    {{ $errors->first() }}
+<body>
+    <div class="gate">
+        <div class="gate-card">
+            <div class="brand">
+                <div class="brand-jack" aria-hidden="true"><span></span></div>
+                <div>
+                    <span class="brand-kicker">Asterisk PBX</span>
+                    <h1 class="brand-title">VoIP Call Center</h1>
                 </div>
-            @endif
-
-            <form method="POST" action="{{ route('login') }}">
-                @csrf
-                <div class="mb-4">
-                    <label class="block text-gray-700 mb-2">Email</label>
-                    <input type="email" name="email" required 
-                           class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-                           value="{{ old('email') }}">
-                </div>
-
-                <div class="mb-6">
-                    <label class="block text-gray-700 mb-2">Password</label>
-                    <input type="password" name="password" required 
-                           class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
-                </div>
-
-                <button type="submit" 
-                        class="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600">
-                    Login
-                </button>
-            </form>
-
-            <div class="mt-4 text-sm text-gray-600">
-                <p class="font-semibold">Demo Credentials:</p>
-                <p>Admin: admin@voip.local / password</p>
-                <p>Agent: john@voip.local / password</p>
             </div>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <span class="micro-label">Operator</span>
+                        <h2>VoIP Dashboard Login</h2>
+                    </div>
+                    <span class="lamp lamp--brass" aria-hidden="true"></span>
+                </div>
+                <div class="panel-body">
+                    @if($errors->any())
+                        <div class="notice notice--bad mb">
+                            <span class="notice-title">{{ $errors->first() }}</span>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('login') }}" class="form-stack">
+                        @csrf
+                        <div class="field">
+                            <label class="field-label" for="email">Email</label>
+                            <input id="email" type="email" name="email" required
+                                   class="control"
+                                   value="{{ old('email') }}">
+                        </div>
+
+                        <div class="field">
+                            <label class="field-label" for="password">Password</label>
+                            <input id="password" type="password" name="password" required
+                                   class="control">
+                        </div>
+
+                        <button type="submit" class="btn btn--key btn--full">
+                            Login
+                        </button>
+                    </form>
+
+                    <div class="demo-plate">
+                        <strong>Demo Credentials</strong>
+                        <div>Admin: admin@voip.local / password</div>
+                        <div>Agent: john@voip.local / password</div>
+                    </div>
+                </div>
+            </section>
         </div>
     </div>
 </body>
